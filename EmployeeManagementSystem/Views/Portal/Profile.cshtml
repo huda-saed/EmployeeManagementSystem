@@ -1,0 +1,20 @@
+@model ProfileVm
+@{ ViewData["Title"] = "My Profile"; var e = Model.Employee; }
+<div class="row g-3">
+<div class="col-lg-7"><div class="card"><div class="card-header">Personal information</div><div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-3"><img class="avatar avatar-lg" src="@Url.Action("Get", "Photo", new { id = e.Id, v = DateTime.UtcNow.Ticks })" alt="" />
+        <div><h5 class="mb-0">@e.FullName</h5><div class="text-muted">@e.JobTitle - @e.Department?.Name</div><div class="small text-muted">@e.EmployeeCode &middot; @e.Email &middot; Joined @e.HireDate.ToString("dd MMM yyyy")</div></div></div>
+    <form asp-action="Profile" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger small"></span></div>
+        <div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger small"></span></div>
+        <div class="mb-3"><label asp-for="Photo" class="form-label">Profile picture</label><input asp-for="Photo" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" /><span asp-validation-for="Photo" class="text-danger small"></span></div>
+        <button class="btn btn-primary"><i class="bi bi-save"></i> Save changes</button></form></div></div></div>
+<div class="col-lg-5"><div class="card"><div class="card-header">Change password</div><div class="card-body">
+    <form asp-action="ChangePassword" method="post">
+        <div class="mb-3"><label class="form-label">Current password</label><input name="CurrentPassword" type="password" class="form-control" required autocomplete="current-password" /></div>
+        <div class="mb-3"><label class="form-label">New password</label><input name="NewPassword" type="password" class="form-control" required minlength="8" autocomplete="new-password" /></div>
+        <div class="mb-3"><label class="form-label">Confirm new password</label><input name="ConfirmPassword" type="password" class="form-control" required autocomplete="new-password" /></div>
+        <button class="btn btn-outline-primary">Update password</button></form></div></div></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

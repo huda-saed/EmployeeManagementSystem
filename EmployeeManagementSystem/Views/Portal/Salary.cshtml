@@ -1,0 +1,8 @@
+@model List<SalaryRecord>
+@{ ViewData["Title"] = "My Salary"; }
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Period</th><th class="text-end">Basic</th><th class="text-end">Allowances</th><th class="text-end">Deductions</th><th class="text-end">Net salary</th></tr></thead><tbody>
+@foreach (var s in Model) { <tr><td>@(new DateTime(s.Year, s.Month, 1).ToString("MMMM yyyy"))</td><td class="text-end">@s.BasicSalary.ToString("N2")</td>
+    <td class="text-end text-success">+@s.Allowances.ToString("N2")</td><td class="text-end text-danger">-@s.Deductions.ToString("N2")</td><td class="text-end fw-bold">@s.NetSalary.ToString("N2")</td></tr> }
+@if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No salary records yet.</td></tr> }
+</tbody></table></div></div>

@@ -1,0 +1,24 @@
+@model List<AttendanceRowVm>
+@{ ViewData["Title"] = "Attendance"; var date = (DateTime)ViewBag.Date; }
+<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-2 align-items-center">
+    <form method="get" class="d-flex gap-2" data-no-loader="1"><input type="date" name="date" value="@date.ToString("yyyy-MM-dd")" class="form-control" /><button class="btn btn-outline-primary">Go</button></form>
+    <form asp-action="MarkAllPresent" method="post"><input type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" /><button class="btn btn-success"><i class="bi bi-check2-all"></i> Mark unrecorded as Present</button></form>
+    <a asp-action="History" class="btn btn-light ms-auto"><i class="bi bi-clock-history"></i> History</a>
+</div></div>
+<div class="alert alert-info py-2 small">Check-ins after 09:15 are automatically marked <strong>Late</strong>. Use <em>Now</em> to fill the current time.</div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th></th></tr></thead><tbody>
+@foreach (var r in Model)
+{
+    var id = r.Employee.Id;
+    <tr><form asp-action="Save" method="post" data-no-loader="1" id="f@(id)"></form>
+        <td><div class="fw-semibold">@r.Employee.FullName</div><div class="small text-muted">@r.Employee.EmployeeCode</div></td>
+        <td style="min-width:130px"><input form="f@(id)" type="hidden" name="employeeId" value="@id" /><input form="f@(id)" type="hidden" name="date" value="@date.ToString("yyyy-MM-dd")" />
+            <select form="f@(id)" name="status" class="form-select form-select-sm">
+                @foreach (var s in Enum.GetValues<AttendanceStatus>()) { <option value="@s" selected="@(r.Record?.Status == s)">@s</option> }
+            </select></td>
+        <td style="min-width:170px"><div class="input-group input-group-sm"><input form="f@(id)" id="in@(id)" type="time" name="checkIn" value="@r.Record?.CheckIn?.ToString(@"hh\:mm")" class="form-control" /><button type="button" class="btn btn-outline-secondary" data-now-target="in@(id)">Now</button></div></td>
+        <td style="min-width:170px"><div class="input-group input-group-sm"><input form="f@(id)" id="out@(id)" type="time" name="checkOut" value="@r.Record?.CheckOut?.ToString(@"hh\:mm")" class="form-control" /><button type="button" class="btn btn-outline-secondary" data-now-target="out@(id)">Now</button></div></td>
+        <td class="text-end"><button form="f@(id)" class="btn btn-sm btn-primary"><i class="bi bi-save"></i> Save</button></td></tr>
+}
+</tbody></table></div></div>

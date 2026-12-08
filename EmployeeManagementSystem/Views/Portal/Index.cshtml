@@ -1,0 +1,28 @@
+@model List<LeaveBalanceVm>
+@{ ViewData["Title"] = "My Dashboard"; var me = (Employee)ViewBag.Me; var today = (AttendanceRecord)ViewBag.Today; var sal = (SalaryRecord)ViewBag.LatestSalary; }
+<div class="card mb-3"><div class="card-body d-flex align-items-center gap-3 flex-wrap">
+    <img class="avatar avatar-lg" style="width:72px;height:72px" src="@Url.Action("Get", "Photo", new { id = me.Id })" alt="" />
+    <div><h4 class="mb-0">Welcome, @me.FirstName!</h4><div class="text-muted">@me.JobTitle &middot; @me.Department?.Name &middot; @me.EmployeeCode</div></div>
+    <div class="ms-auto">
+        @if (today == null) {
+            <form asp-action="CheckIn" method="post" data-no-loader="1"><input type="hidden" name="localTime" /><button class="btn btn-success"><i class="bi bi-box-arrow-in-right"></i> Check in</button></form> }
+        else if (today.CheckOut == null) {
+            <form asp-action="CheckOut" method="post" data-no-loader="1"><input type="hidden" name="localTime" /><span class="me-2 small text-muted">In at @today.CheckIn?.ToString(@"hh\:mm")</span><button class="btn btn-warning"><i class="bi bi-box-arrow-right"></i> Check out</button></form> }
+        else { <span class="badge text-bg-secondary p-2">Done for today (@today.CheckIn?.ToString(@"hh\:mm") - @today.CheckOut?.ToString(@"hh\:mm"))</span> }
+    </div></div></div>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="card p-3 text-center"><div class="fs-3 fw-bold text-success">@ViewBag.Present</div><div class="small text-muted">Present this month</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card p-3 text-center"><div class="fs-3 fw-bold text-warning">@ViewBag.Late</div><div class="small text-muted">Late this month</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card p-3 text-center"><div class="fs-3 fw-bold text-danger">@ViewBag.Absent</div><div class="small text-muted">Absent this month</div></div></div>
+    <div class="col-6 col-lg-3"><div class="card p-3 text-center"><div class="fs-3 fw-bold text-primary">@ViewBag.Pending</div><div class="small text-muted">Pending leave requests</div></div></div></div>
+<div class="row g-3">
+    <div class="col-lg-5"><div class="card h-100"><div class="card-header">Latest salary</div><div class="card-body">
+        @if (sal == null) { <p class="text-muted mb-0">No salary records yet.</p> } else {
+            <div class="text-muted small">@(new DateTime(sal.Year, sal.Month, 1).ToString("MMMM yyyy"))</div><div class="fs-2 fw-bold text-success">@sal.NetSalary.ToString("N2")</div>
+            <div class="small text-muted">Basic @sal.BasicSalary.ToString("N2") + Allowances @sal.Allowances.ToString("N2") - Deductions @sal.Deductions.ToString("N2")</div> }
+        <a asp-action="Salary" class="btn btn-sm btn-outline-primary mt-3">All salary records</a></div></div></div>
+    <div class="col-lg-7"><div class="card h-100"><div class="card-header d-flex justify-content-between">Leave balance (@DateTime.Today.Year)<a asp-action="ApplyLeave" class="btn btn-sm btn-primary">Apply for leave</a></div>
+        <div class="card-body">@foreach (var b in Model) {
+            <div class="mb-2"><div class="d-flex justify-content-between small"><span>@b.Type.Name</span><span>@b.Remaining / @b.Type.DaysPerYear days left</span></div>
+            <div class="progress" style="height:8px"><div class="progress-bar" style="width:@(b.Type.DaysPerYear == 0 ? 0 : b.Remaining * 100 / b.Type.DaysPerYear)%"></div></div></div> }</div></div></div>
+</div>

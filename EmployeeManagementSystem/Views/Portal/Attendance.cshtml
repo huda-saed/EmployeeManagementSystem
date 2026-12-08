@@ -1,0 +1,15 @@
+@model List<AttendanceRecord>
+@{ ViewData["Title"] = "My Attendance"; int m = ViewBag.Month, y = ViewBag.Year; var today = (AttendanceRecord)ViewBag.Today; }
+<div class="card mb-3"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
+    <div><div class="text-muted small">Today</div>@if (today == null) { <span class="fw-semibold">Not checked in</span> } else { <span class="fw-semibold">@today.Status - in @today.CheckIn?.ToString(@"hh\:mm")@(today.CheckOut.HasValue ? " / out " + today.CheckOut.Value.ToString(@"hh\:mm") : "")</span> }</div>
+    <div class="ms-auto d-flex gap-2">
+        <form asp-action="CheckIn" method="post"><input type="hidden" name="localTime" /><button class="btn btn-success" disabled="@(today != null)"><i class="bi bi-box-arrow-in-right"></i> Check in</button></form>
+        <form asp-action="CheckOut" method="post"><input type="hidden" name="localTime" /><button class="btn btn-warning" disabled="@(today == null || today.CheckOut != null)"><i class="bi bi-box-arrow-right"></i> Check out</button></form></div></div></div>
+<div class="card mb-3"><div class="card-body"><form method="get" class="d-flex gap-2" data-no-loader="1">
+    <select name="month" class="form-select w-auto">@for (var i = 1; i <= 12; i++) { <option value="@i" selected="@(i == m)">@System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(i)</option> }</select>
+    <input type="number" name="year" value="@y" min="2000" max="2100" class="form-control" style="max-width:110px" /><button class="btn btn-outline-primary">View</button></form></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Status</th></tr></thead><tbody>
+@foreach (var a in Model) { <tr><td>@a.Date.ToString("ddd, dd MMM yyyy")</td><td>@a.CheckIn?.ToString(@"hh\:mm")</td><td>@a.CheckOut?.ToString(@"hh\:mm")</td>
+    <td><span class="badge text-bg-@(a.Status == AttendanceStatus.Present ? "success" : a.Status == AttendanceStatus.Late ? "warning" : "danger")">@a.Status</span></td></tr> }
+@if (!Model.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">No attendance records for this month.</td></tr> }
+</tbody></table></div></div>

@@ -1,0 +1,11 @@
+@model List<LeaveRequest>
+@{ ViewData["Title"] = "My Leaves"; var bal = (List<LeaveBalanceVm>)ViewBag.Balances; }
+<div class="d-flex justify-content-between mb-3"><div class="d-flex flex-wrap gap-2">
+    @foreach (var b in bal) { <span class="badge text-bg-light border p-2">@b.Type.Name: <strong>@b.Remaining</strong> / @b.Type.DaysPerYear left</span> }</div>
+    <a asp-action="ApplyLeave" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Apply for leave</a></div>
+<div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th>Admin comment</th></tr></thead><tbody>
+@foreach (var l in Model) { <tr><td>@l.LeaveType.Name</td><td>@l.StartDate.ToString("dd MMM") - @l.EndDate.ToString("dd MMM yyyy")</td><td>@l.Days</td><td>@l.Reason</td>
+    <td><span class="badge text-bg-@(l.Status == LeaveStatus.Approved ? "success" : l.Status == LeaveStatus.Rejected ? "danger" : "warning")">@l.Status</span></td><td>@l.AdminComment</td></tr> }
+@if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">You have not submitted any leave requests.</td></tr> }
+</tbody></table></div></div>

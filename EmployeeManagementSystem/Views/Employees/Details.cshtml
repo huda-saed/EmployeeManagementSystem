@@ -1,0 +1,26 @@
+@model Employee
+@{ ViewData["Title"] = "Employee Profile"; }
+<div class="row g-3">
+<div class="col-lg-4"><div class="card text-center p-4">
+    <img class="avatar avatar-lg mx-auto mb-3" src="@Url.Action("Get", "Photo", new { id = Model.Id })" alt="" />
+    <h4 class="mb-0">@Model.FullName</h4><div class="text-muted">@Model.JobTitle</div>
+    <div class="my-2"><span class="badge text-bg-@(Model.IsActive ? "success" : "secondary")">@(Model.IsActive ? "Active" : "Inactive")</span> <span class="badge text-bg-light border">@Model.EmployeeCode</span></div>
+    <div class="d-flex gap-2 justify-content-center mt-2"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a><a asp-action="Index" class="btn btn-light btn-sm">Back</a></div>
+</div></div>
+<div class="col-lg-8"><div class="card"><div class="card-header">Information</div><div class="card-body"><dl class="row mb-0">
+    <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@Model.Email</dd>
+    <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@(Model.Phone ?? "-")</dd>
+    <dt class="col-sm-4">Address</dt><dd class="col-sm-8">@(Model.Address ?? "-")</dd>
+    <dt class="col-sm-4">Department</dt><dd class="col-sm-8">@Model.Department?.Name</dd>
+    <dt class="col-sm-4">Hire date</dt><dd class="col-sm-8">@Model.HireDate.ToString("dd MMM yyyy")</dd>
+    <dt class="col-sm-4">Basic salary</dt><dd class="col-sm-8">@Model.BasicSalary.ToString("N2")</dd>
+</dl></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Recent attendance</div><table class="table mb-0"><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Status</th></tr></thead><tbody>
+@foreach (var a in (List<AttendanceRecord>)ViewBag.Attendance) {
+    <tr><td>@a.Date.ToString("dd MMM")</td><td>@a.CheckIn?.ToString(@"hh\:mm")</td><td>@a.CheckOut?.ToString(@"hh\:mm")</td><td><span class="badge text-bg-@(a.Status == AttendanceStatus.Present ? "success" : a.Status == AttendanceStatus.Late ? "warning" : "danger")">@a.Status</span></td></tr> }
+</tbody></table></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Recent salary records</div><table class="table mb-0"><thead><tr><th>Period</th><th>Basic</th><th>Net</th></tr></thead><tbody>
+@foreach (var s in (List<SalaryRecord>)ViewBag.Salaries) {
+    <tr><td>@(new DateTime(s.Year, s.Month, 1).ToString("MMM yyyy"))</td><td>@s.BasicSalary.ToString("N2")</td><td class="fw-semibold">@s.NetSalary.ToString("N2")</td></tr> }
+</tbody></table></div></div>
+</div>

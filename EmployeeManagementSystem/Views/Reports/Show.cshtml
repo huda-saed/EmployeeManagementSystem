@@ -1,0 +1,12 @@
+@model EmployeeManagementSystem.Services.ReportData
+@{ ViewData["Title"] = Model.Title; string type = ViewBag.Type; int m = ViewBag.Month, y = ViewBag.Year; }
+<div class="d-flex flex-wrap gap-2 mb-3 no-print">
+    <a asp-action="Index" class="btn btn-light">&larr; Reports</a>
+    <a asp-action="Export" asp-route-type="@type" asp-route-format="pdf" asp-route-month="@m" asp-route-year="@y" class="btn btn-danger ms-auto"><i class="bi bi-file-earmark-pdf"></i> Export PDF</a>
+    <a asp-action="Export" asp-route-type="@type" asp-route-format="excel" asp-route-month="@m" asp-route-year="@y" class="btn btn-success"><i class="bi bi-file-earmark-excel"></i> Export Excel</a>
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button></div>
+<div class="card"><div class="card-header">@Model.Title <span class="text-muted fw-normal">(@Model.Rows.Count rows)</span></div><div class="table-responsive"><table class="table table-sm table-striped mb-0">
+<thead><tr>@foreach (var h in Model.Headers) { <th>@h</th> }</tr></thead><tbody>
+@foreach (var row in Model.Rows) { <tr>@foreach (var c in row) { <td>@c</td> }</tr> }
+@if (!Model.Rows.Any()) { <tr><td colspan="@Model.Headers.Count" class="text-center text-muted py-4">No data for this period.</td></tr> }
+</tbody></table></div></div>

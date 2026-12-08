@@ -1,0 +1,33 @@
+@model List<Employee>
+@{ ViewData["Title"] = "Employees"; }
+<div class="card mb-3"><div class="card-body">
+<form method="get" class="d-flex flex-wrap gap-2 filter-bar align-items-center" data-no-loader="1">
+    <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search name, email, ID, title..." />
+    <select name="departmentId" class="form-select" asp-items="@ViewBag.Departments"><option value="">All departments</option></select>
+    <select name="status" class="form-select">
+        <option value="">All statuses</option>
+        <option value="active" selected="@(ViewBag.Status == "active")">Active</option>
+        <option value="inactive" selected="@(ViewBag.Status == "inactive")">Inactive</option>
+    </select>
+    <button class="btn btn-outline-primary"><i class="bi bi-search"></i> Filter</button>
+    <a asp-action="Index" class="btn btn-light">Reset</a>
+    <a asp-action="Create" class="btn btn-primary ms-auto"><i class="bi bi-plus-lg"></i> Add employee</a>
+</form></div></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Job title</th><th>Salary</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+<tbody>
+@foreach (var e in Model)
+{
+    <tr>
+        <td><div class="d-flex align-items-center gap-2"><img class="avatar" src="@Url.Action("Get", "Photo", new { id = e.Id })" alt="" /><div><div class="fw-semibold">@e.FullName</div><div class="small text-muted">@e.Email</div></div></div></td>
+        <td>@e.EmployeeCode</td><td>@e.Department?.Name</td><td>@e.JobTitle</td><td>@e.BasicSalary.ToString("N2")</td>
+        <td><span class="badge text-bg-@(e.IsActive ? "success" : "secondary")">@(e.IsActive ? "Active" : "Inactive")</span></td>
+        <td class="text-end text-nowrap">
+            <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+            <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="@Url.Action("Delete", new { id = e.Id })" data-name="@e.FullName"><i class="bi bi-trash"></i></button>
+        </td>
+    </tr>
+}
+@if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No employees found.</td></tr> }
+</tbody></table></div></div>

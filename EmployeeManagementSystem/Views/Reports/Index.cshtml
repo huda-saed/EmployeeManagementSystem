@@ -1,0 +1,18 @@
+@{ ViewData["Title"] = "Reports"; }
+<div class="row g-3">
+@foreach (var r in new[] { ("employees", "Employee Report", "people-fill", "All employees with department, title, salary and status.", false),
+    ("attendance", "Attendance Report", "calendar-check-fill", "Monthly present / late / absent summary per employee.", true),
+    ("payroll", "Payroll Report", "cash-coin", "Monthly salary breakdown with totals.", true),
+    ("departments", "Department Report", "building-fill", "Headcount and salary statistics per department.", false) })
+{
+    <div class="col-md-6"><div class="card h-100"><div class="card-body">
+        <h5><i class="bi bi-@r.Item3 text-primary"></i> @r.Item2</h5><p class="text-muted">@r.Item4</p>
+        <form asp-action="Show" method="get" class="d-flex flex-wrap gap-2" data-no-loader="1">
+            <input type="hidden" name="type" value="@r.Item1" />
+            @if (r.Item5) {
+                <select name="month" class="form-select w-auto">@for (var i = 1; i <= 12; i++) { <option value="@i" selected="@(i == DateTime.Today.Month)">@System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(i)</option> }</select>
+                <input type="number" name="year" value="@DateTime.Today.Year" min="2000" max="2100" class="form-control" style="max-width:110px" /> }
+            <button class="btn btn-primary"><i class="bi bi-eye"></i> View</button>
+        </form></div></div></div>
+}
+</div>

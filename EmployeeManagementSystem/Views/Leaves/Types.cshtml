@@ -1,0 +1,20 @@
+@model List<LeaveType>
+@{ ViewData["Title"] = "Leave Types"; }
+<a asp-action="Index" class="btn btn-light btn-sm mb-3">&larr; Back to requests</a>
+<div class="card" style="max-width:760px"><div class="card-header">Leave types and annual allowance</div><div class="card-body">
+@foreach (var t in Model)
+{
+    <form asp-action="SaveType" method="post" class="row g-2 mb-2 align-items-center">
+        <input type="hidden" name="id" value="@t.Id" />
+        <div class="col-sm-6"><input name="name" value="@t.Name" class="form-control" required maxlength="60" /></div>
+        <div class="col-sm-3"><div class="input-group"><input name="daysPerYear" type="number" min="0" max="365" value="@t.DaysPerYear" class="form-control" required /><span class="input-group-text">days</span></div></div>
+        <div class="col-sm-3 d-flex gap-1"><button class="btn btn-outline-primary flex-fill"><i class="bi bi-save"></i></button>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="@Url.Action("DeleteType", new { id = t.Id })" data-name="@t.Name"><i class="bi bi-trash"></i></button></div>
+    </form>
+}
+<hr /><h6>Add new type</h6>
+<form asp-action="SaveType" method="post" class="row g-2"><input type="hidden" name="id" value="0" />
+    <div class="col-sm-6"><input name="name" class="form-control" placeholder="e.g. Study Leave" required maxlength="60" /></div>
+    <div class="col-sm-3"><input name="daysPerYear" type="number" min="0" max="365" class="form-control" placeholder="Days/year" required /></div>
+    <div class="col-sm-3"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Add</button></div></form>
+</div></div>
