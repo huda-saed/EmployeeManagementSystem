@@ -1,79 +1,91 @@
-# EMS Cloud - Cloud-Based Employee Management System
+Employee Management System (EMS)
 
-ASP.NET Core MVC (.NET 10) - EF Core - SQL Server / Azure SQL - ASP.NET Core Identity - Bootstrap 5.
+A modern web-based Employee Management System designed to simplify and manage daily employee operations within an organization.
 
-## Features
-- **Auth**: login/logout, `Admin` and `Employee` roles, hashed passwords (Identity), lockout after 5 failures, every page requires login by default.
-- **Admin**: dashboard with charts, employees (CRUD, search/filter, photo upload, auto IDs `EMP0001`...), departments (CRUD, assign employees, stats), attendance (daily recording, late rule, history), payroll (generate monthly, allowances/deductions, net salary), leave approval + leave types, reports with **PDF and Excel export**.
-- **Employee portal**: personal info, attendance with check-in/out, salary records, leave requests and balances, profile + password update.
-- Profile pictures are stored in the database (works on Azure App Service where the file system is not persistent).
+About the Project
 
-## Run locally (Visual Studio 2026 / .NET 10 SDK)
-1. Open `EmployeeManagementSystem.sln`.
-2. Local DB: `appsettings.Development.json` uses SQL Server LocalDB (installed with Visual Studio's "ASP.NET and web development" workload). Change the connection string if you use another SQL Server.
-3. Press **F5**. The database is created and seeded automatically on first start.
+The Employee Management System (EMS) is a web application developed to help organizations manage employees, departments, attendance, payroll, leave requests, and reports through one centralized platform.
 
-Demo accounts (development only, from `appsettings.Development.json`):
+The system provides separate access for administrators and employees, making employee management easier, faster, and more organized.
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@company.com | Admin@12345 |
-| Employee | sarah.johnson@company.com (any seeded employee, `first.last@company.com`) | Employee@12345 |
+Features
 
-### Optional: EF Core migrations
-The app calls `EnsureCreated()` when no migrations exist, otherwise `Migrate()`. To use migrations:
-```
-dotnet tool install --global dotnet-ef
-dotnet ef migrations add InitialCreate
-```
-Drop the existing database first if it was created before the migration was added (`dotnet ef database drop`).
+* Dashboard: Overview of employees, departments, attendance, and leave requests.
+* Employee Management: Add, update, view, search, and manage employee records.
+* Department Management: Create and manage organizational departments.
+* Attendance Management: Record check-in, check-out, and attendance history.
+* Payroll Management: Manage monthly salaries, allowances, and deductions.
+* Leave Management: Submit, review, and approve leave requests.
+* Employee Portal: Employees can view their profiles, salaries, attendance, and leave information.
+* Reports: Generate and export PDF and Excel reports.
+* Authentication: Secure login with Admin and Employee roles.
 
-## Configuration (no secrets in code)
-| Setting | Purpose |
-|---|---|
-| `ConnectionStrings:DefaultConnection` | SQL Server / Azure SQL connection string |
-| `Seed:AdminEmail`, `Seed:AdminPassword` | Admin account created at first start (skipped if password empty) |
-| `Seed:EmployeePassword` | If set, the 12 sample employees get login accounts with this password |
+Technologies Used
 
-On Azure these are set as App Service settings (`Seed__AdminPassword`, etc.); locally use `dotnet user-secrets` or `appsettings.Development.json`. `appsettings.json` contains no passwords.
+Technology	Purpose
+C#	Main Programming Language
+ASP.NET Core MVC (.NET 10)	Web Framework
+Entity Framework Core	Database Management
+SQL Server	Database
+HTML5	Frontend Structure
+CSS3	Styling
+JavaScript	Interactive Features
+Bootstrap 5	Responsive Design
+Razor Views	Dynamic Web Pages
 
-## Deploy to Azure (public URL for your instructor)
-Requires an Azure subscription (Azure for Students works). Replace `<unique>` with something unique.
+User Roles
 
-```bash
-az login
-az group create -n ems-rg -l westeurope
+1. Administrator
 
-# Azure SQL
-az sql server create -g ems-rg -n ems-sql-<unique> -l westeurope -u emsadmin -p "<StrongSqlPassword1!>"
-az sql server firewall-rule create -g ems-rg -s ems-sql-<unique> -n AllowAzureServices --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
-az sql db create -g ems-rg -s ems-sql-<unique> -n EmployeeManagementDb --service-objective Basic
+* Manage employees and departments.
+* Monitor attendance.
+* Manage payroll.
+* Approve leave requests.
+* Generate reports.
 
-# App Service
-az appservice plan create -g ems-rg -n ems-plan --sku B1
-az webapp list-runtimes            # pick the .NET 10 runtime string shown here
-az webapp create -g ems-rg -p ems-plan -n ems-app-<unique> --runtime "<.NET 10 runtime from list>"
+2. Employee
 
-# Secure configuration
-az webapp config connection-string set -g ems-rg -n ems-app-<unique> -t SQLAzure --settings \
-  DefaultConnection="Server=tcp:ems-sql-<unique>.database.windows.net,1433;Initial Catalog=EmployeeManagementDb;User ID=emsadmin;Password=<StrongSqlPassword1!>;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
-az webapp config appsettings set -g ems-rg -n ems-app-<unique> --settings \
-  ASPNETCORE_ENVIRONMENT=Production Seed__AdminEmail=admin@company.com Seed__AdminPassword="<AdminPassword1>" Seed__EmployeePassword="<EmployeePassword1>"
+* View personal information.
+* Check attendance records.
+* View salary information.
+* Submit leave requests.
+* Update profile information.
 
-# Publish
-dotnet publish -c Release -o publish
-cd publish && zip -r ../publish.zip . && cd ..
-az webapp deploy -g ems-rg -n ems-app-<unique> --src-path publish.zip --type zip
-```
-Site: `https://ems-app-<unique>.azurewebsites.net` - log in as the admin you configured. Give your instructor the URL and an account.
+Installation and Setup
 
-**Alternative (Visual Studio):** right-click the project > Publish > Azure > Azure App Service, create the App Service and Azure SQL Database from the wizard, then add the settings above in the Azure portal (Settings > Environment variables).
+1. Clone this repository:
+    git clone https://github.com/YOUR-USERNAME/EmployeeManagementSystem.git
+2. Open EmployeeManagementSystem.sln in Visual Studio.
+3. Make sure .NET 10 SDK and SQL Server LocalDB are installed.
+4. Restore NuGet packages.
+5. Run the project by pressing F5.
+6. The database will be created and sample data seeded automatically in the development environment.
 
-### Tips
-- First request after deployment creates and seeds the database (can take ~30 s).
-- If the app shows a 500 error, check Azure portal > Log stream; the usual cause is a wrong connection string or SQL firewall.
-- Use at least a Basic tier for Azure SQL and B1 for App Service for reliable demos.
-- Change the seeded demo passwords before sharing the site publicly.
+Project Structure
 
-## Project structure
-`Controllers/` MVC controllers - `Models/` entities and view models - `Data/` DbContext and seeder - `Services/` report builder (PDF via QuestPDF Community license, Excel via ClosedXML), attendance rules - `Views/` Razor views - `wwwroot/` CSS/JS.
+* Controllers – Application controllers.
+* Models – Data models and view models.
+* Data – Database context and seed data.
+* Services – Application services.
+* Views – Razor user interface pages.
+* wwwroot – CSS, JavaScript, and images.
+
+Project Information
+
+Project Name: Employee Management System
+
+Project Type: Web-Based Management System
+
+Architecture: ASP.NET Core MVC
+
+Database: SQL Server
+
+Version: 1.0.0
+
+Developer
+
+Developed as a software development project to demonstrate web application development, database management, and employee administration.
+
+License
+
+This project is available for educational and portfolio purposes.
